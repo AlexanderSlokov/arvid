@@ -1,0 +1,101 @@
+package main
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"time"
+
+	"arvid/internal/cluster"
+	"arvid/internal/dockerapi"
+	"arvid/internal/expose"
+	"arvid/internal/forward"
+	"arvid/internal/guard"
+)
+
+const (
+	dockerSocket  = "/var/run/docker.sock"
+	guardSocket   = "/run/arvid/docker.sock"
+	loopback      = "127.0.0.1"
+	cycleInterval = 2 * time.Second
+	cycleTimeout  = 60 * time.Second
+)
+
+type environment func(name string) string
+
+func runExpose(ctx context.Context, env environment) error {
+	addresses, err := readAddresses(env)
+	if err != nil {
+		return err
+	}
+	docker := dockerapi.New(dockerSocket)
+	registry := cluster.NewRegistry(docker)
+	reconciler := &expose.Reconciler{
+		Source:    registry,
+		Runner:    &expose.ContainerRunner{Docker: docker, Image: cmp.Or(env("ARVID_IMAGE"), "arvid:dev")},
+		Reporter:  registry,
+		Addresses: addresses,
+		Now:       time.Now,
+	}
+	slog.Info("Arvid monitors Kind clusters", "host_address", addresses.Host, "lan_address", addresses.LAN)
+	return repeatCycles(ctx, reconciler)
+}
+
+func readAddresses(env environment) (expose.HostAddresses, error) {
+	addresses := expose.HostAddresses{Host: loopback, LAN: env("ARVID_LAN_ADDRESS")}
+	parsed := net.ParseIP(addresses.LAN)
+	if addresses.LAN == "" || (parsed != nil && !parsed.IsUnspecified() && !parsed.IsLoopback()) {
+		return addresses, nil
+	}
+	return addresses, fmt.Errorf("invalid ARVID_LAN_ADDRESS %q, expected one IP address of the host, such as 192.168.1.10", addresses.LAN)
+}
+
+func repeatCycles(ctx context.Context, reconciler *expose.Reconciler) error {
+	ticker := time.NewTicker(cycleInterval)
+	defer ticker.Stop()
+	for {
+		cycle, cancel := context.WithTimeout(ctx, cycleTimeout)
+		if err := reconciler.Reconcile(cycle); err != nil && ctx.Err() == nil {
+			slog.Error("cycle failed", "error", err)
+		}
+		cancel()
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+		}
+	}
+}
+
+func runGuard(ctx context.Context, _ environment) error {
+	if err := os.Remove(guardSocket); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	listener, err := net.Listen("unix", guardSocket)
+	if err != nil {
+		return err
+	}
+	server := &http.Server{Handler: guard.NewProxy(dockerapi.SocketTransport(dockerSocket), loopback)}
+	context.AfterFunc(ctx, func() { server.Close() })
+	if err := server.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+func runForward(ctx context.Context, arguments []string) error {
+	mappings := make([]forward.Mapping, 0, len(arguments))
+	for _, argument := range arguments {
+		mapping, err := forward.ParseMapping(argument)
+		if err != nil {
+			return err
+		}
+		mappings = append(mappings, mapping)
+	}
+	return forward.Run(ctx, mappings)
+}

@@ -1,0 +1,21 @@
+# One replica of each necessary component, for a laptop.
+windmill:
+  baseDomain: windmill.localhost
+  appReplicas: 1
+  extraReplicas: 0
+  multiplayerReplicas: 0
+  workerGroups:
+    - name: default
+      controller: Deployment
+      replicas: 1
+      privileged: true
+      mode: worker
+      terminationGracePeriodSeconds: 30
+      podSecurityContext:
+        runAsUser: 0
+        runAsNonRoot: false
+      resources:
+        limits:
+          memory: 1Gi
+ingress:
+  enabled: false

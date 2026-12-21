@@ -49,6 +49,7 @@ The author made these decisions on 2026-12-21.
 | Installation | One Docker Compose project |
 | Path from the host | Ports that Docker publishes. Do not use `--network host` or the `mirrored` network mode of WSL2 |
 | First hosts | Windows with WSL2, and Ubuntu |
+| Ports of cloud-provider-kind | Keep the guard, which moves them from `0.0.0.0` to `127.0.0.1` |
 | Container runtime | Docker Desktop with the WSL2 backend. If it does not operate, use Docker Engine |
 | Language | Go |
 | KServe, service discovery, and service mesh | Possible later intents. They are not in the prototype |
@@ -136,7 +137,7 @@ We made these tests on 2026-12-21, on the same laptop and with one cluster.
 | Vault through a Gateway at `vault.localhost` | Passed |
 | An Ingress and a Gateway at the same time | Failed. Refer to the text below |
 
-cloud-provider-kind makes its own Gateway for an Ingress, in the namespace of the Ingress. This Gateway and the Gateway of the user both want port 80, and only one can have it. To use both, Arvid must select the Gateway by the host name of the request. This is the primary open design question.
+cloud-provider-kind makes its own Gateway for an Ingress, in the namespace of the Ingress. This Gateway and the Gateway of the user both want port 80, and only one can have it. To use both, Arvid must select the Gateway by the host name of the request. This is the primary open design question. `BACKLOG.md` contains the task.
 
 ## Research questions
 

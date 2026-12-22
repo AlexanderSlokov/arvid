@@ -16,7 +16,7 @@ service:
   http: { type: LoadBalancer, port: 3000, clusterIP: null }
   ssh: { type: LoadBalancer, port: 2222, clusterIP: null }
 
-# The Gateway "apps" from examples/vault gives the name gitea.localhost on port 80.
+# The Gateway "apps" from examples/gateway.yaml gives the name gitea.localhost on port 80.
 gatewayAPI:
   enabled: true
   core:

@@ -16,7 +16,7 @@ This occurs frequently. cloud-provider-kind makes its own Gateway, `kind-ingress
 
 **How to see the problem**
 
-1. Start Arvid and apply a Gateway on port 80. The manifest in `examples/vault/gateway.yaml` is an example.
+1. Start Arvid and apply a Gateway on port 80. The manifest in `examples/gateway.yaml` is an example.
 2. Make an Ingress for a different application, with the host name `web.localhost`.
 3. Run `kubectl get events -A | grep Ports`. The event for `kind-ingress-gateway` says that port 80 is in use.
 4. Open `http://web.localhost`. The reply is 404, because the request goes to the wrong Gateway.

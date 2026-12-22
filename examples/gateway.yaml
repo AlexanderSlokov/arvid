@@ -1,0 +1,16 @@
+# One Gateway and one port for all HTTP applications. Each application adds
+# an HTTPRoute with its own name that ends in ".localhost".
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: apps
+  namespace: default
+spec:
+  gatewayClassName: cloud-provider-kind
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: All

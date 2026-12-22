@@ -32,7 +32,7 @@ You need Docker, Kind, and `kubectl`.
 
 ## Share one port between applications
 
-Put HTTP applications behind one Gateway, and give each application a name that ends in `.localhost`. The example in [examples/vault](examples/vault) does this for Vault.
+Put HTTP applications behind one Gateway, and give each application a name that ends in `.localhost`. [examples/gateway.yaml](examples/gateway.yaml) is a Gateway for this purpose. [examples/vault](examples/vault) adds Vault to it, and the tutorial [Deploy Gitea with Helm](docs/tutorials/deploy-gitea-with-helm.md) adds Gitea.
 
 If two load balancers want the same port, the oldest one keeps it. The other one gets a `PortsNotOpen` event.
 

@@ -32,7 +32,7 @@ You need Docker, Kind, and `kubectl`.
 
 ## Share one port between applications
 
-Put HTTP applications behind one Gateway, and give each application a name that ends in `.localhost`. The example in [examples/vault-windmill](examples/vault-windmill) does this for Vault and Windmill.
+Put HTTP applications behind one Gateway, and give each application a name that ends in `.localhost`. The example in [examples/vault](examples/vault) does this for Vault.
 
 If two load balancers want the same port, the oldest one keeps it. The other one gets a `PortsNotOpen` event.
 
@@ -53,7 +53,11 @@ All ports are open only to the host by default. To open one Service or Gateway t
    kubectl annotate service web arvid.internal/scope=lan
    ```
 
-CAUTION: All devices on the LAN can then connect to the application. We have not tested this function from a second device.
+We have not tested this function from a second device.
+
+## Plans
+
+Arvid will have an API, a web console that can read and change Arvid, and a Terraform provider. Refer to [ROADMAP.md](ROADMAP.md).
 
 ## Stop Arvid
 

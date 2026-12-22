@@ -14,7 +14,6 @@ Store documentation in `docs/` and follow the [Diátaxis](https://diataxis.fr/) 
 - `docs/how-to/`: Task-oriented guides. A competent user completes one specific goal.
 - `docs/references/`: Information-oriented records. Store facts to look up, such as schemas, measured numbers, the paper, and session records. Keep these files descriptive and accurate.
 - `docs/explanation/`: Understanding-oriented documents.
-- For UI work, follow the Palantir and Foundry reference documents in `docs/references/palantir-*.md`.
 
 ## Writing rules
 
@@ -22,6 +21,22 @@ Store documentation in `docs/` and follow the [Diátaxis](https://diataxis.fr/) 
 2. Write all user-facing text in ASD-STE100. This rule applies to UI labels, empty states, verdicts, CLI output, and error messages.
 3. Do not use task ID codes such as `W5` or `X4` in documentation or plans. Write the full task title instead.
 4. Treat documentation like code. Write precise and maintainable text so you rewrite it less and readers understand faster.
+
+## Arvid interfaces
+
+- The Arvid API is the only path to read and change Arvid. Do not give the web console, the `arvid` command, or the Terraform provider a different path to the state.
+- The web console can read and change the components of Arvid. Do not design it as a view only. A setting can make it read-only.
+- When two clients change the same item, the last change applies. Do not add locks or merge logic.
+- Add a new function to the API first. Then add it to the clients.
+- Arvid manages Kind clusters and the access to them. Do not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools, such as `kubectl` and Helm.
+- Arvid trusts the user. Do not add confirmations, warnings, or extra steps before an action that opens a network path, such as the `lan` scope or a console that listens on all addresses. The Aurora rule that requires `hx-confirm` before an action that deletes data continues to apply.
+- Kubernetes keeps the intent for each workload, such as the `arvid.internal/scope` annotation. Do not keep a second copy of this intent.
+
+## Web UI
+
+Follow Naughtian's Aurora System (Edition 1: Lapis Lazuli):
+- Reference: https://<docs-domain>/aurora/references/lapis-lazuli/
+- Adoption guide: https://<docs-domain>/aurora/how-to/adopt-lapis-lazuli/
 
 ## Code style
 

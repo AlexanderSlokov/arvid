@@ -50,6 +50,9 @@ The author made these decisions on 2026-12-21.
 | Path from the host | Ports that Docker publishes. Do not use `--network host` or the `mirrored` network mode of WSL2 |
 | First hosts | Windows with WSL2, and Ubuntu |
 | Ports of cloud-provider-kind | Keep the guard, which moves them from `0.0.0.0` to `127.0.0.1` |
+| Interfaces | The Arvid API is the only path to read and change Arvid. The web console, the `arvid` command, and a Terraform provider are its clients. The web console can change Arvid components. Decided on 2026-12-22 |
+| Scope of Arvid | Arvid manages Kind clusters and the access to them. Arvid does not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools. Decided on 2026-12-22 |
+| User choices | Arvid trusts the user. It does not add confirmations or warnings before an action that opens a network path. Decided on 2026-12-22 |
 | Container runtime | Docker Desktop with the WSL2 backend. If it does not operate, use Docker Engine |
 | Language | Go |
 | KServe, service discovery, and service mesh | Possible later intents. They are not in the prototype |
@@ -92,7 +95,7 @@ Arvid does not select a different port automatically when a port is in use, beca
 | `host` (default) | A loopback address, such as `127.0.0.1` | Only the host |
 | `lan` | The LAN address of the host | All devices on the LAN |
 
-An annotation on the Service or the Gateway selects `lan`. The default is `host`, so that Arvid does not show an application such as Vault to the full network by accident.
+An annotation on the Service or the Gateway selects `lan`. The default is `host`. The user decides which applications open to the LAN, and Arvid does not ask for a confirmation.
 
 ### Names
 
@@ -119,7 +122,7 @@ We made these tests on 2026-12-21 on the author's laptop, from Windows. We made 
 | Access from a second device on the LAN | Not tested |
 | Ports that cloud-provider-kind opens by itself | `0.0.0.0` with a random port, for the load balancer and the Envoy admin port. Windows Firewall permits Docker on public networks |
 
-The WSL2 virtual machine has approximately 7.6 GB of memory. This is possibly not sufficient for GitLab. Use Vault and Windmill for the first tests.
+The WSL2 virtual machine has approximately 7.6 GB of memory. This is possibly not sufficient for GitLab. Use small applications, such as Vault, for the first tests.
 
 ## MVP results
 
@@ -176,7 +179,7 @@ For the second controller, compare Envoy Gateway, Traefik, and Kong. Use the [Ga
 The prototype uses one cluster.
 
 1. **Open ports automatically.** Done when a new `LoadBalancer` Service is available on the host after `docker compose up -d`, with no more commands, and its port closes after you delete the Service.
-2. **Share one port between applications.** Done when Vault and Windmill open in a browser on the host through one Gateway and one port.
+2. **Share one port between applications.** Done when two applications open in a browser on the host through one Gateway and one port.
 3. **Permit LAN access.** Done when a second device on the LAN opens an application with the `lan` scope and cannot open an application with the `host` scope.
 4. **Answer the research questions.** Done when each question has a test and a recorded result in `docs/references/`.
 
@@ -193,7 +196,7 @@ These items are not commitments. Each one needs its own proposal.
 - Disks that stay after you delete a cluster. The prototype uses the default storage of Kind.
 - macOS hosts.
 
-Virtual machines, identity and access management, and a web interface are not planned.
+Virtual machines and identity and access management are not planned. The web console, the Arvid API, and declarative configuration are in `ROADMAP.md`.
 
 ## Rejected alternatives
 

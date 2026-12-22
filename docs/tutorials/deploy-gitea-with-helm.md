@@ -18,7 +18,7 @@ If Arvid runs already, go to step 2.
 1. Make a cluster. The first cluster also makes the `kind` Docker network.
 
    ```sh
-   kind create cluster
+   kind create cluster --name midgard
    ```
 
 2. Start Arvid.

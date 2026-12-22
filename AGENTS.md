@@ -21,6 +21,7 @@ Store documentation in `docs/` and follow the [Diátaxis](https://diataxis.fr/) 
 2. Write all user-facing text in ASD-STE100. This rule applies to UI labels, empty states, verdicts, CLI output, and error messages.
 3. Do not use task ID codes such as `W5` or `X4` in documentation or plans. Write the full task title instead.
 4. Treat documentation like code. Write precise and maintainable text so you rewrite it less and readers understand faster.
+5. Give each Kind cluster in documentation and examples the name of a realm from Norse myth. Always give the first cluster the name `midgard`. Use names such as `asgard`, `vanaheim`, and `jotunheim` for more clusters.
 
 ## Arvid interfaces
 

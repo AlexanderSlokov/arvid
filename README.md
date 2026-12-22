@@ -11,7 +11,7 @@ You need Docker, Kind, and `kubectl`.
 1. Make a cluster. The first cluster also makes the `kind` Docker network, which Arvid needs.
 
    ```sh
-   kind create cluster
+   kind create cluster --name midgard
    ```
 
 2. Start Arvid.

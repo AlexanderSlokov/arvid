@@ -1,0 +1,41 @@
+# Gitea for a test on a laptop with Arvid. Chart: gitea/gitea 12.7.0.
+# SQLite and in-memory caches replace PostgreSQL HA and Valkey Cluster, so
+# that one Pod is sufficient. Do not use these values for real data.
+valkey-cluster: { enabled: false }
+valkey: { enabled: false }
+postgresql: { enabled: false }
+postgresql-ha: { enabled: false }
+
+persistence:
+  enabled: true
+  size: 2Gi
+
+# The chart makes headless Services by default. A LoadBalancer needs a
+# cluster IP, so "null" removes the "None" value.
+service:
+  http: { type: LoadBalancer, port: 3000, clusterIP: null }
+  ssh: { type: LoadBalancer, port: 2222, clusterIP: null }
+
+# The Gateway "apps" from examples/gateway.yaml gives the name gitea.localhost on port 80.
+gatewayAPI:
+  enabled: true
+  core:
+    httpRoute:
+      enabled: true
+      parentRefs: [{ name: apps, namespace: default }]
+      hostnames: [gitea.localhost]
+
+gitea:
+  admin:
+    username: arvid
+    password: arvid-test-123
+    email: "arvid@example.com"
+  config:
+    database: { DB_TYPE: sqlite3 }
+    session: { PROVIDER: memory }
+    cache: { ADAPTER: memory }
+    queue: { TYPE: level }
+    server:
+      ROOT_URL: "http://gitea.localhost/"
+      SSH_DOMAIN: localhost
+      SSH_PORT: 2222

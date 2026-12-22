@@ -1,0 +1,8 @@
+# Development mode keeps data in memory and uses a known root token.
+# Do not use it for real secrets.
+server:
+  dev:
+    enabled: true
+    devRootToken: root
+injector:
+  enabled: false

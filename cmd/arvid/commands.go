@@ -16,6 +16,7 @@ import (
 	"arvid/internal/expose"
 	"arvid/internal/forward"
 	"arvid/internal/guard"
+	"arvid/internal/repair"
 )
 
 const (
@@ -43,7 +44,8 @@ func runExpose(ctx context.Context, env environment) error {
 		Now:       time.Now,
 	}
 	slog.Info("Arvid monitors Kind clusters", "host_address", addresses.Host, "lan_address", addresses.LAN)
-	return repeatCycles(ctx, reconciler)
+	gatewayRepair := &repair.GatewayProxyRepair{Docker: docker, ControllerLabel: repair.ControllerLabel}
+	return repeatCycles(ctx, reconciler.Reconcile, gatewayRepair.Repair)
 }
 
 func readAddresses(env environment) (expose.HostAddresses, error) {
@@ -55,15 +57,14 @@ func readAddresses(env environment) (expose.HostAddresses, error) {
 	return addresses, fmt.Errorf("invalid ARVID_LAN_ADDRESS %q, expected one IP address of the host, such as 192.168.1.10", addresses.LAN)
 }
 
-func repeatCycles(ctx context.Context, reconciler *expose.Reconciler) error {
+// cycleStep is one task that runs in each cycle.
+type cycleStep func(ctx context.Context) error
+
+func repeatCycles(ctx context.Context, steps ...cycleStep) error {
 	ticker := time.NewTicker(cycleInterval)
 	defer ticker.Stop()
 	for {
-		cycle, cancel := context.WithTimeout(ctx, cycleTimeout)
-		if err := reconciler.Reconcile(cycle); err != nil && ctx.Err() == nil {
-			slog.Error("cycle failed", "error", err)
-		}
-		cancel()
+		runSteps(ctx, steps)
 		select {
 		case <-ctx.Done():
 			return nil
@@ -98,4 +99,16 @@ func runForward(ctx context.Context, arguments []string) error {
 		mappings = append(mappings, mapping)
 	}
 	return forward.Run(ctx, mappings)
+}
+
+// runSteps runs each step with its own timeout, so that a slow step does not
+// stop the other steps.
+func runSteps(ctx context.Context, steps []cycleStep) {
+	for _, step := range steps {
+		cycle, cancel := context.WithTimeout(ctx, cycleTimeout)
+		if err := step(cycle); err != nil && ctx.Err() == nil {
+			slog.Error("cycle step failed", "error", err)
+		}
+		cancel()
+	}
 }

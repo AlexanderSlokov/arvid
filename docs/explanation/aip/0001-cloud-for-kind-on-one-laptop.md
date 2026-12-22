@@ -135,6 +135,7 @@ We made these tests on 2026-12-21, on the same laptop and with one cluster.
 | Two Services want the same port | Passed. The second one gets a warning, and opens after you delete the first one |
 | You change the port of a Service | Passed. The old port closes and the new port opens |
 | You start Arvid again | Passed. Open ports continue to operate |
+| cloud-provider-kind stops without its cleanup, as when the computer stops | Failed on 2026-12-22: Gateways gave empty replies. Fixed. Refer to `CHANGELOG.md` |
 | All published ports use `127.0.0.1` | Passed |
 | 200 MB download through a forwarder | Passed. The checksum is correct. The speed was approximately 120 MB/s |
 | Vault through a Gateway at `vault.localhost` | Passed |

@@ -18,6 +18,8 @@ type Container struct {
 	Names  []string          `json:"Names"`
 	Labels map[string]string `json:"Labels"`
 	State  string            `json:"State"`
+	// Created is the creation time in Unix seconds.
+	Created int64 `json:"Created"`
 }
 
 // Name returns the container name without the leading slash.

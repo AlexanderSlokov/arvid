@@ -28,6 +28,8 @@ func (f *fakeEngine) ServeHTTP(writer http.ResponseWriter, request *http.Request
 		http.Error(writer, `{"message":"ports are not available"}`, f.startStatus)
 	case request.Method == http.MethodDelete:
 		http.Error(writer, `{"message":"no such container"}`, http.StatusNotFound)
+	case path == "/containers/node/json":
+		_, _ = writer.Write([]byte(`{"State":{"StartedAt":"2026-12-22T11:23:00.123456789Z"}}`))
 	default:
 		_, _ = writer.Write([]byte(`[{"Id":"1","Names":["/node"]}]`))
 	}
@@ -66,5 +68,12 @@ func TestRunContainerRemovesContainerThatCannotStart(t *testing.T) {
 	}
 	if last := engine.requests[len(engine.requests)-1]; last != "DELETE /containers/demo" {
 		t.Errorf("got last request %q, expected DELETE /containers/demo", last)
+	}
+}
+
+func TestStartedAt(t *testing.T) {
+	started, err := startEngine(t, &fakeEngine{}).StartedAt(t.Context(), "node")
+	if err != nil || started.Nanosecond() != 123456789 || started.Hour() != 11 {
+		t.Fatalf("got %v and error %v, expected 2026-12-22T11:23:00.123456789Z", started, err)
 	}
 }

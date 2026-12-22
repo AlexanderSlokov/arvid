@@ -24,7 +24,7 @@ If Arvid runs already, go to step 2.
 2. Start Arvid.
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
 3. Make sure that the three Arvid containers run.

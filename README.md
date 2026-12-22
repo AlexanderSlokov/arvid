@@ -1,8 +1,13 @@
 # Arvid
 
+[![CI](https://github.com/AlexanderSlokov/arvid/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexanderSlokov/arvid/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/AlexanderSlokov/arvid)](LICENSE)
+
 Arvid opens the load balancers of Kind clusters on your computer. You make a `LoadBalancer` Service or a Gateway, and Arvid opens its ports. You do not use `kubectl port-forward`.
 
-This is an MVP. [AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) gives the reasons for the design.
+Arvid runs as containers. It does not change the settings of your computer. [AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) gives the reasons for the design.
+
+**Status:** Version 0.1.0. We tested it on Windows 11 with Docker Desktop and the WSL 2 backend. We did not test it on Ubuntu yet.
 
 ## Start Arvid
 
@@ -14,10 +19,10 @@ You need Docker, Kind, and `kubectl`.
    kind create cluster --name midgard
    ```
 
-2. Start Arvid.
+2. Start Arvid. Docker Compose downloads the image `ghcr.io/alexanderslokov/arvid`. To build the image from the source, add `--build`.
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
 3. Make a `LoadBalancer` Service, and then read its events.
@@ -73,3 +78,11 @@ docker ps -aq --filter label=arvid.internal/target | xargs -r docker rm -f
 ```sh
 docker run --rm -v "$PWD:/src" -w /src golang:1.26-alpine go test ./...
 ```
+
+## Contribute
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, read [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache License 2.0. Refer to [LICENSE](LICENSE).

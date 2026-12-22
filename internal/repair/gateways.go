@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"time"
 
-	"arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
 )
 
 const (

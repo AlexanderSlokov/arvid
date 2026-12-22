@@ -8,7 +8,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
-	"arvid/internal/expose"
+	"github.com/AlexanderSlokov/arvid/internal/expose"
 )
 
 func listServices(ctx context.Context, client kubernetes.Interface, cluster string) ([]expose.Target, error) {

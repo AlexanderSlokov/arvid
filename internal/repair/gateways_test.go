@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
 )
 
 var controllerStarted = time.Date(2026, 12, 22, 11, 23, 0, 500, time.UTC)

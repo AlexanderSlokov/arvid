@@ -8,8 +8,8 @@ import (
 	"net"
 	"strings"
 
-	"arvid/internal/dockerapi"
-	"arvid/internal/forward"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/forward"
 )
 
 const (

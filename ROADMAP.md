@@ -16,7 +16,8 @@ All capabilities follow these principles. `AGENTS.md` contains them as rules.
 
 | Phase | Target version | Capability | Status |
 |---|---|---|---|
-| 1. Open ports | 0.1.0 | Open load balancer ports on the host and on the LAN | MVP operates. Open tasks are in `BACKLOG.md` |
+| 1. Open ports | 0.1.0 | Open load balancer ports on the host and on the LAN | Released |
+| 1. Open ports | 0.1.1 | Share ports 80 and 443 between Gateways by host name | Planned. Tasks are in `BACKLOG.md` |
 | 2. Operate | 0.2.0 | Arvid API | Planned |
 | 2. Operate | 0.2.0 | Manage Kind clusters | Planned |
 | 2. Operate | 0.2.0 | Web console that reads and changes Arvid | Planned |

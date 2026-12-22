@@ -11,8 +11,8 @@ import (
 	dynamicfake "k8s.io/client-go/dynamic/fake"
 	"k8s.io/client-go/kubernetes/fake"
 
-	"arvid/internal/dockerapi"
-	"arvid/internal/expose"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/expose"
 )
 
 const adminConfig = `{"apiVersion":"v1","kind":"Config","current-context":"a",

@@ -1,11 +1,15 @@
 name: arvid
 
+# The release workflow publishes this image. "docker compose up --build"
+# builds it from the source instead.
+x-arvid-image: &arvid-image ${ARVID_IMAGE:-ghcr.io/alexanderslokov/arvid:0.1.0}
+
 services:
   # cloud-provider-kind publishes all load balancers on 0.0.0.0. The guard
   # changes this to 127.0.0.1 before Docker gets the request.
   guard:
     build: .
-    image: arvid:dev
+    image: *arvid-image
     command: [guard]
     restart: unless-stopped
     network_mode: none
@@ -24,12 +28,13 @@ services:
       - guard-socket:/run/arvid
 
   exposer:
-    image: arvid:dev
+    image: *arvid-image
     command: [expose]
     restart: unless-stopped
     depends_on: [guard]
     environment:
-      ARVID_IMAGE: arvid:dev
+      # The exposer starts the forwarder containers from the same image.
+      ARVID_IMAGE: *arvid-image
       ARVID_LAN_ADDRESS: ${ARVID_LAN_ADDRESS:-}
     networks: [kind]
     volumes:

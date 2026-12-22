@@ -12,8 +12,8 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"arvid/internal/dockerapi"
-	"arvid/internal/expose"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/expose"
 )
 
 const (

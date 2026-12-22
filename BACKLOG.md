@@ -6,7 +6,7 @@ This file is the plan of record for open tasks. [AIP 0001](docs/explanation/aip/
 
 ### Share ports 80 and 443 between Gateways by host name
 
-**Status:** Open. No GitHub issue.
+**Status:** Open. Target version 0.1.1. No GitHub issue.
 
 **Problem**
 

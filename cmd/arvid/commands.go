@@ -11,12 +11,12 @@ import (
 	"os"
 	"time"
 
-	"arvid/internal/cluster"
-	"arvid/internal/dockerapi"
-	"arvid/internal/expose"
-	"arvid/internal/forward"
-	"arvid/internal/guard"
-	"arvid/internal/repair"
+	"github.com/AlexanderSlokov/arvid/internal/cluster"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/expose"
+	"github.com/AlexanderSlokov/arvid/internal/forward"
+	"github.com/AlexanderSlokov/arvid/internal/guard"
+	"github.com/AlexanderSlokov/arvid/internal/repair"
 )
 
 const (

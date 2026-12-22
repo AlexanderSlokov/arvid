@@ -1,4 +1,4 @@
-module arvid
+module github.com/AlexanderSlokov/arvid
 
 go 1.26.0
 

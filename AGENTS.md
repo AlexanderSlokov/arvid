@@ -59,7 +59,7 @@ Follow Naughtian's Aurora System (Edition 1: Lapis Lazuli):
 
 ## Tests
 
-- Run all tests with a single command: `<project-specific>`.
+- Run all tests with a single command: `docker run --rm -v "$PWD:/src" -w /src golang:1.26-alpine go test ./...`. The CI also runs `gofmt -l .` and `go vet ./...`.
 - Write a test for every new function. Write a regression test for every bug fix.
 - Use named fake classes to mock external I/O (API, database, or filesystem). Do not use inline stubs.
 - Make all tests F.I.R.S.T: fast, independent, repeatable, self-validating, and timely.

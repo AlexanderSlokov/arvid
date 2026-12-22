@@ -9,7 +9,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	"arvid/internal/expose"
+	"github.com/AlexanderSlokov/arvid/internal/expose"
 )
 
 // Report writes a Kubernetes Event, which "kubectl describe" shows.

@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"arvid/internal/dockerapi"
+	"github.com/AlexanderSlokov/arvid/internal/dockerapi"
 )
 
 type rawObject map[string]json.RawMessage

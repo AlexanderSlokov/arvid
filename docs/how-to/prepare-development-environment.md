@@ -90,7 +90,7 @@ Make sure that all five steps of the lab print results: address isolation betwee
 
 ## Step 5: Prepare tools for the microVM prototype and guest image
 
-1. **Firecracker:** Download Firecracker **v1.16.1 or later** from the [Firecracker releases page](https://github.com/firecracker-microvm/firecracker/releases) inside Ubuntu or WSL 2. Version 1.16.1 is the first version that supports Linux 6.18 guest kernels under the Firecracker kernel policy.
+1. **Firecracker:** Download Firecracker **v1.16.1 or later** from the [Firecracker releases page](https://github.com/firecracker-microvm/firecracker/releases) inside Ubuntu or WSL 2. Version 1.16.1 is the first version that supports Linux 6.18 guest kernels under the Firecracker kernel policy. If Nix is already installed, you can install Firecracker with Nix instead. The planned Arvid installer ([AIP 0003](../explanation/aip/0003-arvid-installer.md)) will automate this check, prefer Nix, and fall back to the direct download.
 
    ```sh
    firecracker --version

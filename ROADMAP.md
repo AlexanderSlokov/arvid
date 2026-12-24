@@ -26,6 +26,7 @@ All capabilities follow these principles. `AGENTS.md` contains them as rules.
 | 3. Isolate | 0.3.0 | Publish the NixOS, Linux 6.18, and k0s guest image | Planned |
 | 3. Isolate | 0.3.0 | Hoverboard virtual networks and network gateway | Planned |
 | 3. Isolate | 0.3.0 | Manage microVM clusters and Stage 1 disks | Planned |
+| 3. Isolate | 0.3.0 | Installer that checks Firecracker prerequisites on WSL 2 and Linux | Planned. Refer to AIP 0003 |
 | 3. Isolate | 0.3.0 | Load balancers for microVM clusters | Planned |
 | 4. Declare | 0.4.0 | Terraform provider and HCL configuration | Planned. Requests from use control the content |
 
@@ -84,6 +85,14 @@ The API is necessary for all other capabilities in phase 2 and phase 3.
 - Start Arvid with its own internal Docker networks, and connect to the `kind` network dynamically when Kind clusters exist.
 
 Dependencies: Arvid API, guest image, and Hoverboard virtual networks.
+
+### Installer
+
+[AIP 0003](docs/explanation/aip/0003-arvid-installer.md) defines the installer.
+
+- Check Firecracker prerequisites on WSL 2 and Linux first.
+- When Firecracker is missing, call Nix to install it first.
+- If Nix is not available, download and install Firecracker directly.
 
 ### Load balancers for microVM clusters
 

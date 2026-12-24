@@ -21,7 +21,7 @@ Store documentation in `docs/` and follow the [Diátaxis](https://diataxis.fr/) 
 2. Write all user-facing text in ASD-STE100. This rule applies to UI labels, empty states, verdicts, CLI output, and error messages.
 3. Do not use task ID codes such as `W5` or `X4` in documentation or plans. Write the full task title instead.
 4. Treat documentation like code. Write precise and maintainable text so you rewrite it less and readers understand faster.
-5. Give each Kind cluster in documentation and examples the name of a realm from Norse myth. Always give the first cluster the name `midgard`. Use names such as `asgard`, `vanaheim`, and `jotunheim` for more clusters.
+5. Give each cluster in documentation and examples the name of a realm from Norse myth. Always give the first cluster the name `midgard`. Use names such as `asgard`, `vanaheim`, and `jotunheim` for more clusters.
 
 ## Arvid interfaces
 
@@ -29,15 +29,26 @@ Store documentation in `docs/` and follow the [Diátaxis](https://diataxis.fr/) 
 - The web console can read and change the components of Arvid. Do not design it as a view only. A setting can make it read-only.
 - When two clients change the same item, the last change applies. Do not add locks or merge logic.
 - Add a new function to the API first. Then add it to the clients.
-- Arvid manages Kind clusters and the access to them. Do not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools, such as `kubectl` and Helm.
+- Arvid manages clusters and the access to them. A cluster is a Kind cluster or a microVM cluster. Do not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools, such as `kubectl` and Helm.
 - Arvid trusts the user. Do not add confirmations, warnings, or extra steps before an action that opens a network path, such as the `lan` scope or a console that listens on all addresses. The Aurora rule that requires `hx-confirm` before an action that deletes data continues to apply.
 - Kubernetes keeps the intent for each workload, such as the `arvid.internal/scope` annotation. Do not keep a second copy of this intent.
+
+## MicroVM clusters
+
+[AIP 0002](docs/explanation/aip/0002-clusters-in-microvms.md) gives the design and the reasons.
+
+- Make microVMs only for clusters. Do not add functions for general virtual machines.
+- A user can select the virtual network of a cluster. Do not add routers, subnets, or security groups that a user can configure.
+- Supply load balancer addresses and disks from outside the cluster. Put software in the guest only when the work cannot occur outside, such as a mount.
+- Give `/dev/kvm` only to runners. Give `NET_ADMIN` and `/dev/net/tun` only to runners and the network gateway. Do not use privileged mode.
+- A change for microVM clusters must not change how Kind clusters operate.
+- Do one step of the prototype sequence in AIP 0002 at a time. Record the evidence for its "Done when" condition before you start the next step.
 
 ## Web UI
 
 Follow Naughtian's Aurora System (Edition 1: Lapis Lazuli):
-- Reference: https://<docs-domain>/aurora/references/lapis-lazuli/
-- Adoption guide: https://<docs-domain>/aurora/how-to/adopt-lapis-lazuli/
+- Reference: https://docs.naughtian.org/aurora/references/lapis-lazuli/
+- Adoption guide: https://docs.naughtian.org/aurora/how-to/adopt-lapis-lazuli/
 
 ## Code style
 

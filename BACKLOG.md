@@ -1,6 +1,6 @@
 # Backlog
 
-This file is the plan of record for open tasks. [AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) gives the reasons for the design, and [README.md](README.md) tells you how to start Arvid and run the tests.
+This file is the plan of record for open tasks. [AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) and [AIP 0002](docs/explanation/aip/0002-clusters-in-microvms.md) give the reasons for the design, and [README.md](README.md) tells you how to start Arvid and run the tests.
 
 ## Exposer
 
@@ -59,4 +59,29 @@ Use one shared router container for each host address. The router selects the Ga
 - Two Gateways with the same host name cause a `PortsNotOpen` event on the newer one.
 - A test shows that the `lan` router does not send traffic to an application with the `host` scope.
 - All ports that Docker publishes stay on `127.0.0.1`, unless the scope is `lan`.
+
+## References (MicroVM prototype)
+
+### Verify KVM access in containers on Ubuntu and Windows
+
+**Status:** Open. Target version 0.3.0. No GitHub issue.
+
+**Problem**
+
+Firecracker needs `/dev/kvm` in each runner container without privileged mode. We did not test whether a container in Docker Desktop on Windows 11 (WSL 2 backend) or in Docker Engine inside WSL 2 can open `/dev/kvm`.
+
+This is step 1 of the prototype sequence in [AIP 0002](docs/explanation/aip/0002-clusters-in-microvms.md). By the rule in [AGENTS.md](AGENTS.md), do one step of the prototype sequence at a time, and record the evidence for its "Done when" condition before the next prototype step goes into this file. This step does not change the code of Arvid.
+
+**Files**
+
+- `docs/references/kvm-in-containers.md` (new): record the host versions, commands, and test results.
+- `docs/explanation/aip/0002-clusters-in-microvms.md`: link the recorded result from research question 1.
+
+**Dependencies:** None.
+
+**Done when**
+
+- A container without privileged mode opens `/dev/kvm` for reading and writing on Ubuntu, and the command and software versions are recorded in `docs/references/kvm-in-containers.md`.
+- The same command runs on Windows 11 with Docker Desktop (WSL 2 backend) and with Docker Engine in WSL 2, and both results are recorded in `docs/references/kvm-in-containers.md`.
+- Research question 1 in AIP 0002 links to `docs/references/kvm-in-containers.md`.
 

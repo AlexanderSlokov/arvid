@@ -17,7 +17,7 @@ Thank you for your help. This file tells you how to send a change.
 
 ## Build and test
 
-You need Docker. You do not need Go on your computer.
+You need Docker. You do not need Go on your computer. For the full setup — including Windows 11 with WSL 2, `/dev/kvm` checks for microVM clusters, the Hoverboard network lab, and Nix guest image builds — read [Prepare the development environment](docs/how-to/prepare-development-environment.md).
 
 ```sh
 docker run --rm -v "$PWD:/src" -w /src golang:1.26-alpine sh -c 'gofmt -l . && go vet ./... && go test ./...'

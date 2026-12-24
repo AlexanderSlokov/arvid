@@ -1,6 +1,6 @@
 # Roadmap
 
-This file lists the capabilities of Arvid, with a phase and a target version for each. When a capability is divided into tasks, the tasks go into [BACKLOG.md](BACKLOG.md). [AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) gives the reasons for the design.
+This file lists the capabilities of Arvid, with a phase and a target version for each. When a capability is divided into tasks, the tasks go into [BACKLOG.md](BACKLOG.md). [AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) and [AIP 0002](docs/explanation/aip/0002-clusters-in-microvms.md) give the reasons for the design.
 
 ## Principles
 
@@ -8,7 +8,7 @@ All capabilities follow these principles. `AGENTS.md` contains them as rules.
 
 - **One API:** The Arvid API is the only path to read and change Arvid. The web console, the `arvid` command, and the Terraform provider are its clients. Each client can do what the API can do. OpenStack and Google Cloud use this model.
 - **A console that operates:** The web console can read and change the components of Arvid. A user can set the console to read-only.
-- **Scope:** Arvid manages Kind clusters and the access to them. It does not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools, such as `kubectl` and Helm.
+- **Scope:** Arvid manages clusters and the access to them. A cluster is a Kind cluster or a microVM cluster. It does not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools, such as `kubectl` and Helm.
 - **Trust:** Arvid trusts the user. It does not add confirmations or warnings before an action that opens a network path.
 - **Last change applies:** When the web console, the `arvid` command, and Terraform change the same item, the last change applies. Arvid does not lock or merge changes. A user who wants Terraform to own the configuration sets the console to read-only. Cloudflare uses this model.
 
@@ -22,7 +22,12 @@ All capabilities follow these principles. `AGENTS.md` contains them as rules.
 | 2. Operate | 0.2.0 | Manage Kind clusters | Planned |
 | 2. Operate | 0.2.0 | Web console that reads and changes Arvid | Planned |
 | 2. Operate | 0.2.0 | `arvid` command for the same operations | Planned |
-| 3. Declare | 0.3.0 | Terraform provider and HCL configuration | Planned. Requests from use control the content |
+| 3. Isolate | 0.3.0 | Prototype microVM cluster, virtual network, and Stage 1 disk | Planned. First step is in `BACKLOG.md` |
+| 3. Isolate | 0.3.0 | Publish the NixOS, Linux 6.18, and k0s guest image | Planned |
+| 3. Isolate | 0.3.0 | Hoverboard virtual networks and network gateway | Planned |
+| 3. Isolate | 0.3.0 | Manage microVM clusters and Stage 1 disks | Planned |
+| 3. Isolate | 0.3.0 | Load balancers for microVM clusters | Planned |
+| 4. Declare | 0.4.0 | Terraform provider and HCL configuration | Planned. Requests from use control the content |
 
 ## Phase 2: Operate
 
@@ -51,7 +56,43 @@ The API is necessary for all other capabilities in phase 2 and phase 3.
 
 - It does the same operations as the web console, through the same API.
 
-## Phase 3: Declare
+## Phase 3: Isolate
+
+[AIP 0002](docs/explanation/aip/0002-clusters-in-microvms.md) defines this phase. A change for microVM clusters must not change how Kind clusters operate.
+
+### Prototype microVM cluster, virtual network, and Stage 1 disk
+
+- Run the seven steps of the prototype sequence in AIP 0002 one step at a time.
+- Record the measured results for each step before the next step goes into `BACKLOG.md`.
+- If the prototype does not pass step 3, stop this phase and keep Kind clusters only.
+
+### Publish the NixOS, Linux 6.18, and k0s guest image
+
+- Build a read-only root disk and Linux 6.18 kernel with `k0s`, its required container images, and the `vsock` guest agent.
+- Publish the image for `linux/amd64` and `linux/arm64` so users do not install Nix.
+
+### Hoverboard virtual networks and network gateway
+
+- Isolate clusters in different virtual networks with Geneve frames, so two networks can use the same addresses.
+- Offload large flows between runners with direct routes, and authenticate control messages from the gateway.
+- Forward connections from the host and outbound NAT and DNS traffic to the internet through a userspace TCP/IP stack in the gateway.
+
+### Manage microVM clusters and Stage 1 disks
+
+- Create, start, stop, upgrade, roll back, and delete microVM clusters through the Arvid API, the `arvid` command, and the web console.
+- Attach one sparse ext4 data disk to each microVM cluster and supply the `arvid` StorageClass.
+- Start Arvid with its own internal Docker networks, and connect to the `kind` network dynamically when Kind clusters exist.
+
+Dependencies: Arvid API, guest image, and Hoverboard virtual networks.
+
+### Load balancers for microVM clusters
+
+- Supply `EXTERNAL-IP` addresses from outside the cluster through the Arvid cloud controller.
+- Open microVM `LoadBalancer` Services on the host and on the LAN through `port-exposer`, and share ports 80 and 443 with Kind Gateways by host name.
+
+Dependencies: Manage microVM clusters and Stage 1 disks.
+
+## Phase 4: Declare
 
 ### Terraform provider and HCL configuration
 
@@ -63,4 +104,4 @@ Dependencies: Arvid API.
 
 ## Later
 
-[AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) lists possible later intents, such as BGP, KServe, a service mesh, and disks that stay after you delete a cluster. Each one needs its own AIP before it goes into this file.
+[AIP 0001](docs/explanation/aip/0001-cloud-for-kind-on-one-laptop.md) and [AIP 0002](docs/explanation/aip/0002-clusters-in-microvms.md) list possible later intents, such as Stage 2 per-volume disks (after Firecracker removes the developer preview label from device hotplug), clusters with more than one microVM, BGP, KServe, and a service mesh. Each new capability needs its own AIP before it goes into this file.

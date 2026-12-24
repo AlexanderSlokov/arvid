@@ -4,6 +4,7 @@
 - **Author:** Aleksandr Slokov
 - **Drafted with:** Claude
 - **Created:** 2026-12-21
+- **Changed by:** [AIP 0002](0002-clusters-in-microvms.md) on 2026-12-24
 
 An Arvid Improvement Proposal (AIP) records an idea, the proposed direction, and the reasons for it.
 
@@ -51,7 +52,7 @@ The author made these decisions on 2026-12-21.
 | First hosts | Windows with WSL2, and Ubuntu |
 | Ports of cloud-provider-kind | Keep the guard, which moves them from `0.0.0.0` to `127.0.0.1` |
 | Interfaces | The Arvid API is the only path to read and change Arvid. The web console, the `arvid` command, and a Terraform provider are its clients. The web console can change Arvid components. Decided on 2026-12-22 |
-| Scope of Arvid | Arvid manages Kind clusters and the access to them. Arvid does not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools. Decided on 2026-12-22 |
+| Scope of Arvid | Arvid manages Kind clusters and the access to them. [AIP 0002](0002-clusters-in-microvms.md) adds microVM clusters on 2026-12-24. Arvid does not wrap the Kubernetes API of a cluster. Users manage workloads with Kubernetes tools. Decided on 2026-12-22 |
 | User choices | Arvid trusts the user. It does not add confirmations or warnings before an action that opens a network path. Decided on 2026-12-22 |
 | Container runtime | Docker Desktop with the WSL2 backend. If it does not operate, use Docker Engine |
 | Language | Go |
@@ -73,13 +74,13 @@ docker compose up -d        (Docker network "kind")
       └── forwarder         port 2222 ─> load balancer ─> GitLab SSH
 ```
 
-- **cloud-provider-kind** supplies the load balancers. [Version 0.9.0 and later](https://kind.sigs.k8s.io/docs/user/ingress/) also supply Ingress. Arvid does not replace these functions.
+- **cloud-provider-kind** supplies the load balancers for Kind clusters. [Version 0.9.0 and later](https://kind.sigs.k8s.io/docs/user/ingress/) also supply Ingress. Arvid does not replace these functions for Kind clusters. For microVM clusters, Arvid supplies the load balancer ([AIP 0002](0002-clusters-in-microvms.md)).
 - **guard** is a small proxy between cloud-provider-kind and the Docker socket. cloud-provider-kind publishes each load balancer on `0.0.0.0`, which opens it to the LAN. The guard changes this address to `127.0.0.1`.
 - **port-exposer** is the new component. For each load balancer, it makes a small forwarder container that publishes the correct ports. When you delete the load balancer, it deletes the forwarder.
 
 Each component is a separate Compose service. This makes logs, restarts, and updates independent.
 
-The components do not need privileged mode. They need the Docker socket, which gives almost full control of Docker. This is acceptable for a personal computer, but not for a shared server.
+The components do not need privileged mode. For Kind clusters, they need only the Docker socket, which gives almost full control of Docker. MicroVM runners need more permissions, but not privileged mode ([AIP 0002](0002-clusters-in-microvms.md)). This is acceptable for a personal computer, but not for a shared server.
 
 ### HTTP and TCP
 
@@ -197,7 +198,7 @@ These items are not commitments. Each one needs its own proposal.
 - Disks that stay after you delete a cluster. The prototype uses the default storage of Kind.
 - macOS hosts.
 
-Virtual machines and identity and access management are not planned. The web console, the Arvid API, and declarative configuration are in `ROADMAP.md`.
+Virtual machines are not planned, except microVMs that operate one cluster each ([AIP 0002](0002-clusters-in-microvms.md)). Identity and access management is not planned. The web console, the Arvid API, and declarative configuration are in `ROADMAP.md`.
 
 ## Rejected alternatives
 
